@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Simple Swap dApp</title>
+<style>
+
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: linear-gradient(135deg, #1e1e2f, #3a3a5a);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+}
+
+/* CARD */
+.swap-box {
+    background: #222;
+    padding: 25px;
+    border-radius: 20px;
+    width: 350px;
+    color: white;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.4);
+}
+
+/* TITLE */
+.swap-box h2 {
+    text-align: center;
+    margin-bottom: 20px;
+}
+
+/* INPUT BOX */
+.token-box {
+    background: #333;
+    padding: 15px;
+    border-radius: 12px;
+    margin-bottom: 15px;
+}
+
+.token-box input {
+    width: 100%;
+    padding: 10px;
+    border: none;
+    outline: none;
+    background: transparent;
+    color: white;
+    font-size: 16px;
+}
+
+/* SELECT TOKEN */
+select {
+    width: 100%;
+    padding: 8px;
+    margin-top: 8px;
+    border-radius: 8px;
+    border: none;
+}
+
+/* BUTTON */
+button {
+    width: 100%;
+    padding: 12px;
+    border: none;
+    border-radius: 10px;
+    background: linear-gradient(45deg, #00c6ff, #0072ff);
+    color: white;
+    font-size: 16px;
+    cursor: pointer;
+    margin-top: 10px;
+}
+
+button:hover {
+    transform: scale(1.05);
+}
+
+/* CONNECT BUTTON */
+.connect {
+    background: linear-gradient(45deg, #00c853, #64dd17);
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="swap-box">
+    <h2>🔄 Simple Swap</h2>
+
+    <button class="connect" onclick="connectWallet()">Connect Wallet</button>
+
+    <!-- FROM -->
+    <div class="token-box">
+        <label>From</label>
+        <input type="number" placeholder="0.0" id="amountIn">
+        <select id="tokenIn">
+            <option value="A">Token A</option>
+            <option value="B">Token B</option>
+        </select>
+    </div>
+
+    <!-- TO -->
+    <div class="token-box">
+        <label>To</label>
+        <input type="number" placeholder="0.0" id="amountOut" disabled>
+        <select id="tokenOut">
+            <option value="B">Token B</option>
+            <option value="A">Token A</option>
+        </select>
+    </div>
+
+    <button onclick="swap()">Swap</button>
+</div>
+
+</body>
+</html>
