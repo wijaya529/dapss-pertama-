@@ -2,9 +2,9 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<title>Simple Swap dApp</title>
-<style>
+<title>dApp Counter</title>
 
+<style>
 body {
     margin: 0;
     font-family: Arial, sans-serif;
@@ -15,50 +15,16 @@ body {
     height: 100vh;
 }
 
-/* CARD */
-.swap-box {
+.box {
     background: #222;
     padding: 25px;
     border-radius: 20px;
     width: 350px;
     color: white;
+    text-align: center;
     box-shadow: 0 10px 25px rgba(0,0,0,0.4);
 }
 
-/* TITLE */
-.swap-box h2 {
-    text-align: center;
-    margin-bottom: 20px;
-}
-
-/* INPUT BOX */
-.token-box {
-    background: #333;
-    padding: 15px;
-    border-radius: 12px;
-    margin-bottom: 15px;
-}
-
-.token-box input {
-    width: 100%;
-    padding: 10px;
-    border: none;
-    outline: none;
-    background: transparent;
-    color: white;
-    font-size: 16px;
-}
-
-/* SELECT TOKEN */
-select {
-    width: 100%;
-    padding: 8px;
-    margin-top: 8px;
-    border-radius: 8px;
-    border: none;
-}
-
-/* BUTTON */
 button {
     width: 100%;
     padding: 12px;
@@ -75,48 +41,39 @@ button:hover {
     transform: scale(1.05);
 }
 
-/* CONNECT BUTTON */
 .connect {
     background: linear-gradient(45deg, #00c853, #64dd17);
 }
-
 </style>
+
 </head>
 
 <body>
 
-<div class="swap-box">
-    <h2>🔄 Simple Swap</h2>
+<div class="box">
+    <h2>⚡ Counter dApp</h2>
+
+    <p id="wallet">Not Connected</p>
+    <h1 id="count">0</h1>
 
     <button class="connect" onclick="connectWallet()">Connect Wallet</button>
 
-    <!-- FROM -->
-    <div class="token-box">
-        <label>From</label>
-        <input type="number" placeholder="0.0" id="amountIn">
-        <select id="tokenIn">
-            <option value="A">Token A</option>
-            <option value="B">Token B</option>
-        </select>
-    </div>
+    <button onclick="increment()">+1 Increment</button>
+    <button onclick="decrement()">-1 Decrement</button>
+    <button onclick="reset()">Reset</button>
+</div>
 
-    <!-- TO -->
-    <div class="token-box">
-        <label>To</label>
-        <input type="number" placeholder="0.0" id="amountOut" disabled>
-        <select id="tokenOut">
-            <option value="B">Token B</option>
-            <option value="A">Token A</option>
-        </select>
-    </div>
+<!-- Ethers -->
+<script src="https://cdn.jsdelivr.net/npm/ethers@6.6.2/dist/ethers.umd.min.js"></script>
 
-    const contractAddress = "0x37960B31E9ceAef5AF19A88063a839b639f444a4";
+<script>
+const contractAddress = "0x37960B31E9ceAef5AF19A88063a839b639f444a4";
 
 const abi = [
   {
     "inputs": [],
     "name": "count",
-    "outputs": [{ "internalType": "uint256", "name": "", "type": "uint256" }],
+    "outputs": [{ "type": "uint256" }],
     "stateMutability": "view",
     "type": "function"
   },
@@ -143,69 +100,89 @@ const abi = [
   }
 ];
 
-let provider;
-let signer;
 let contract;
 
 // CONNECT WALLET
 async function connectWallet() {
-    if (!window.ethereum) {
-        alert("Install MetaMask dulu!");
-        return;
+    try {
+        if (!window.ethereum) {
+            alert("Install MetaMask dulu!");
+            return;
+        }
+
+        const provider = new ethers.BrowserProvider(window.ethereum);
+        const signer = await provider.getSigner();
+
+        contract = new ethers.Contract(contractAddress, abi, signer);
+
+        const address = await signer.getAddress();
+        document.getElementById("wallet").innerText =
+            "Connected: " + address.slice(0,6) + "...";
+
+        getCount();
+    } catch (err) {
+        console.error(err);
+        alert("Gagal connect wallet");
     }
-
-    provider = new ethers.BrowserProvider(window.ethereum);
-    signer = await provider.getSigner();
-
-    contract = new ethers.Contract(contractAddress, abi, signer);
-
-    const address = await signer.getAddress();
-    document.getElementById("wallet").innerText =
-        "Connected: " + address.slice(0,6) + "...";
-
-    getCount();
 }
 
 // GET COUNT
 async function getCount() {
-    if (!contract) return;
+    try {
+        if (!contract) return;
 
-    const value = await contract.count();
-    document.getElementById("count").innerText = value;
+        const value = await contract.count();
+        document.getElementById("count").innerText = value;
+    } catch (err) {
+        console.error(err);
+    }
 }
 
 // INCREMENT
 async function increment() {
-    if (!contract) return alert("Connect wallet dulu!");
+    try {
+        if (!contract) return alert("Connect wallet dulu!");
 
-    const tx = await contract.increment();
-    await tx.wait();
+        const tx = await contract.increment();
+        await tx.wait();
 
-    getCount();
+        getCount();
+    } catch (err) {
+        console.error(err);
+        alert("Gagal transaksi");
+    }
 }
 
 // DECREMENT
 async function decrement() {
-    if (!contract) return alert("Connect wallet dulu!");
+    try {
+        if (!contract) return alert("Connect wallet dulu!");
 
-    const tx = await contract.decrement();
-    await tx.wait();
+        const tx = await contract.decrement();
+        await tx.wait();
 
-    getCount();
+        getCount();
+    } catch (err) {
+        console.error(err);
+        alert("Gagal transaksi");
+    }
 }
 
 // RESET
 async function reset() {
-    if (!contract) return alert("Connect wallet dulu!");
+    try {
+        if (!contract) return alert("Connect wallet dulu!");
 
-    const tx = await contract.reset();
-    await tx.wait();
+        const tx = await contract.reset();
+        await tx.wait();
 
-    getCount();
+        getCount();
+    } catch (err) {
+        console.error(err);
+        alert("Gagal transaksi");
+    }
 }
-
-    <button onclick="swap()">Swap</button>
-</div>
+</script>
 
 </body>
 </html>
