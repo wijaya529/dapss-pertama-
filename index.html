@@ -110,6 +110,100 @@ button:hover {
         </select>
     </div>
 
+    const contractAddress = "0x37960B31E9ceAef5AF19A88063a839b639f444a4";
+
+const abi = [
+  {
+    "inputs": [],
+    "name": "count",
+    "outputs": [{ "internalType": "uint256", "name": "", "type": "uint256" }],
+    "stateMutability": "view",
+    "type": "function"
+  },
+  {
+    "inputs": [],
+    "name": "decrement",
+    "outputs": [],
+    "stateMutability": "nonpayable",
+    "type": "function"
+  },
+  {
+    "inputs": [],
+    "name": "increment",
+    "outputs": [],
+    "stateMutability": "nonpayable",
+    "type": "function"
+  },
+  {
+    "inputs": [],
+    "name": "reset",
+    "outputs": [],
+    "stateMutability": "nonpayable",
+    "type": "function"
+  }
+];
+
+let provider;
+let signer;
+let contract;
+
+// CONNECT WALLET
+async function connectWallet() {
+    if (!window.ethereum) {
+        alert("Install MetaMask dulu!");
+        return;
+    }
+
+    provider = new ethers.BrowserProvider(window.ethereum);
+    signer = await provider.getSigner();
+
+    contract = new ethers.Contract(contractAddress, abi, signer);
+
+    const address = await signer.getAddress();
+    document.getElementById("wallet").innerText =
+        "Connected: " + address.slice(0,6) + "...";
+
+    getCount();
+}
+
+// GET COUNT
+async function getCount() {
+    if (!contract) return;
+
+    const value = await contract.count();
+    document.getElementById("count").innerText = value;
+}
+
+// INCREMENT
+async function increment() {
+    if (!contract) return alert("Connect wallet dulu!");
+
+    const tx = await contract.increment();
+    await tx.wait();
+
+    getCount();
+}
+
+// DECREMENT
+async function decrement() {
+    if (!contract) return alert("Connect wallet dulu!");
+
+    const tx = await contract.decrement();
+    await tx.wait();
+
+    getCount();
+}
+
+// RESET
+async function reset() {
+    if (!contract) return alert("Connect wallet dulu!");
+
+    const tx = await contract.reset();
+    await tx.wait();
+
+    getCount();
+}
+
     <button onclick="swap()">Swap</button>
 </div>
 
